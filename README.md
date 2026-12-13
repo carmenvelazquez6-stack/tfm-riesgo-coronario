@@ -9,7 +9,8 @@ Todas las cifras, tablas y figuras de la memoria se generan ejecutando `analisis
 - **Conjunto:** UCI Heart Disease, subconjunto Cleveland (303 pacientes, 14 atributos).
 - **Fuente original:** Janosi, A., Steinbrunn, W., Pfisterer, M. y Detrano, R. (1989). *Heart Disease* [Conjunto de datos]. UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/45/heart+disease · https://doi.org/10.24432/C52P4X
 - **Licencia:** Creative Commons Attribution 4.0 (CC BY 4.0).
-- **Fichero usado:** `datos/processed.cleveland.data`, el fichero oficial del repositorio UCI (con su descripción `datos/heart-disease.names`). El desenlace original `num` (0-4) se dicotomiza en el código: 0 = sin enfermedad y 1-4 = estenosis > 50 % en al menos un vaso. Los valores faltantes aparecen como `?`.
+- **Fichero usado:** `datos/heart.csv`, el fichero facilitado por el máster (303 pacientes, 14 columnas, sin valores faltantes). El desenlace `num` (0-4) se dicotomiza en el código: 0 = sin enfermedad y 1-4 = estenosis > 50 % en al menos un vaso.
+- **Comparación con el original:** `datos/processed.cleveland.data` es el fichero oficial de UCI (descripción en `datos/heart-disease.names`). heart.csv coincide con él celda a celda salvo en 6 valores que en UCI faltan (`?`) y en heart.csv vienen rellenos con el valor más frecuente: `ca` = 0 en 4 pacientes y `thal` = 3 (normal) en 2. El fichero UCI solo se usa para localizar esos 6 pacientes en el análisis de sensibilidad.
 
 ## Estructura
 
@@ -18,7 +19,7 @@ analisis.py          # análisis completo (EDA, modelos, validación, optimizaci
 predecir.py          # simulación de uso: carga el modelo final y estima el riesgo de un paciente
 modelo_final.joblib  # regresión logística final entrenada con las 13 variables
 requirements.txt     # versiones de las librerías utilizadas
-datos/               # fichero de datos UCI y su descripción
+datos/               # heart.csv (datos del análisis) y el fichero original de UCI con su descripción
 resultados/          # tablas de salida (CSV/JSON)
 figuras/             # figuras de la memoria (PNG): 3 del análisis exploratorio y 5 de resultados
 ```
@@ -42,7 +43,7 @@ Tarda unos 10-15 minutos (la validación cruzada anidada es la parte más lenta)
 - **Métricas:** AUC-ROC, exactitud, sensibilidad, especificidad (umbral 0,5), Brier, y pendiente e intercepto de calibración.
 - **Comparación:** prueba t corregida para remuestreo (Nadeau y Bengio, 2003).
 - **Interpretabilidad:** odds ratios (statsmodels) e importancia por permutación del random forest.
-- **Sensibilidad:** análisis de casos completos y ajuste de hiperparámetros con validación cruzada anidada.
+- **Sensibilidad:** exclusión de los 6 pacientes con valores rellenados y ajuste de hiperparámetros con validación cruzada anidada.
 - **Análisis exploratorio:** distribuciones, porcentaje de enfermedad por categoría y correlaciones de Spearman.
 - **Optimización:** búsqueda de hiperparámetros y elección del umbral de decisión (índice de Youden).
 - **Simulación de uso:** el modelo final se guarda y se aplica a tres pacientes ficticios.

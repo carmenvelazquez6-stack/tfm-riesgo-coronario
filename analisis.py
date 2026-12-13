@@ -6,7 +6,9 @@ de variables (factores de riesgo clásicos vs. conjunto completo).
 Datos: UCI Heart Disease, subconjunto Cleveland (303 pacientes).
   Janosi, Steinbrunn, Pfisterer & Detrano (1989). UCI ML Repository.
   https://doi.org/10.24432/C52P4X  (licencia CC BY 4.0)
-  Fichero usado: processed.cleveland.data (descarga oficial del repositorio UCI).
+  Fichero usado: heart.csv, facilitado por el máster (303 pacientes de Cleveland).
+  Coincide celda a celda con processed.cleveland.data del repositorio UCI salvo en
+  6 valores que en UCI faltan ("?") y en heart.csv vienen ya rellenos (ca = 0, thal = 3).
   Desenlace: atributo "num" dicotomizado (0 = sin enfermedad; 1-4 = enfermedad).
 
 Ejecución:  python3 analisis.py   (genera ./resultados y ./figuras)
@@ -55,7 +57,11 @@ plt.rcParams.update({
 # ---------------------------------------------------------------- 1. Datos
 COLS = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach", "exang", "oldpeak", "slope", "ca",
         "thal", "num"]
-raw = pd.read_csv(os.path.join(BASE, "datos", "processed.cleveland.data"), header=None, names=COLS, na_values="?")
+raw = pd.read_csv(os.path.join(BASE, "datos", "heart.csv"))
+assert list(raw.columns) == COLS and len(raw) == 303 and not raw.isna().any().any()
+# Fichero original UCI, solo para localizar los 6 valores que heart.csv trae ya rellenos
+uci = pd.read_csv(os.path.join(BASE, "datos", "processed.cleveland.data"), header=None, names=COLS, na_values="?")
+rellenados = uci[["ca", "thal"]].isna().any(axis=1).values
 df = pd.DataFrame({
     "edad": raw["age"],
     "sexo_varon": raw["sex"].astype(int),
@@ -103,7 +109,9 @@ for v in CAT_ALL + ["n_vasos"]:
                      f"{tab.loc[lvl, 1]} ({100*tab.loc[lvl, 1]/(y == 1).sum():.1f} %)", p, "n (%); ji cuadrado"])
 t1 = pd.DataFrame(rows, columns=["variable", "total", "sin_enfermedad", "con_enfermedad", "p", "estadistico"])
 t1.to_csv(os.path.join(OUT, "tabla1_descriptiva.csv"), index=False)
-missing = {"n_vasos": int(df["n_vasos"].isna().sum()), "talio": int(df["talio"].isna().sum())}
+missing = {"n_vasos": int(df["n_vasos"].isna().sum()), "talio": int(df["talio"].isna().sum()),
+           "rellenados_en_heart_csv": {"n_vasos": int(uci["ca"].isna().sum()), "talio": int(uci["thal"].isna().sum()),
+                                       "pacientes": int(rellenados.sum())}}
 
 
 # ---------------------------------------------------------------- 3. Modelos
@@ -229,8 +237,8 @@ impdf.to_csv(os.path.join(OUT, "importancia_rf.csv"), index=False)
 
 # ---------------------------------------------------------------- 5. Análisis de sensibilidad
 sens = {}
-# 5a. Casos completos (sin imputación)
-cc = df.notna().all(axis=1).values
+# 5a. Excluyendo los 6 pacientes con valores rellenados en heart.csv (casos completos en UCI)
+cc = ~rellenados
 cvc = RepeatedStratifiedKFold(n_splits=N_SPLITS, n_repeats=N_REPEATS, random_state=SEED)
 for m in MODELS:
     cols = sC["num"] + sC["bin"] + sC["cat"]

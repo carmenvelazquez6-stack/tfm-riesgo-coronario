@@ -3,8 +3,13 @@
   "n_enfermos": 139,
   "n_sanos": 164,
   "faltantes": {
-    "n_vasos": 4,
-    "talio": 2
+    "n_vasos": 0,
+    "talio": 0,
+    "rellenados_en_heart_csv": {
+      "n_vasos": 4,
+      "talio": 2,
+      "pacientes": 6
+    }
   },
   "n_splits": 5,
   "n_repeats": 20,
