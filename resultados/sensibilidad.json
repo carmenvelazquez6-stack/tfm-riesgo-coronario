@@ -1,0 +1,22 @@
+{
+  "casos_completos | Regresión logística": {
+    "n": 297,
+    "auc_media": 0.9092625661375662,
+    "auc_de": 0.03890599377155478
+  },
+  "casos_completos | Random forest": {
+    "n": 297,
+    "auc_media": 0.9020229828042329,
+    "auc_de": 0.037413509116811565
+  },
+  "anidada | Regresión logística": {
+    "auc_media": 0.9040469676928011,
+    "auc_de": 0.04768046485289935,
+    "particiones": 25
+  },
+  "anidada | Random forest": {
+    "auc_media": 0.8976872895622894,
+    "auc_de": 0.04314555607990236,
+    "particiones": 25
+  }
+}

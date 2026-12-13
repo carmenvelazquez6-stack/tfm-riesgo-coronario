@@ -1,0 +1,26 @@
+variable,total,sin_enfermedad,con_enfermedad,p,estadistico
+edad,54.4 (9.0),52.6 (9.5),56.6 (7.9),7.061439075547298e-05,media (DE); t de Welch
+pas_reposo,131.7 (17.6),129.2 (16.2),134.6 (18.8),0.009409469224173055,media (DE); t de Welch
+colesterol,246.7 (51.8),242.6 (53.5),251.5 (49.5),0.13664868843344746,media (DE); t de Welch
+fc_max,149.6 (22.9),158.4 (19.2),139.3 (22.6),9.106165923728838e-14,media (DE); t de Welch
+depresion_st,1.0 (1.2),0.6 (0.8),1.6 (1.3),2.1951749959954874e-13,media (DE); t de Welch
+sexo_varon,206 (68.0 %),92 (56.1 %),114 (82.0 %),2.666712348180942e-06,n (%); ji cuadrado
+glucemia_120,45 (14.9 %),23 (14.0 %),22 (15.8 %),0.7812734067063785,n (%); ji cuadrado
+angina_esfuerzo,99 (32.7 %),23 (14.0 %),76 (54.7 %),1.413788096718085e-13,n (%); ji cuadrado
+tipo_dolor = asintomático,144 (47.5 %),39 (23.8 %),105 (75.5 %),1.2517106007837527e-17,n (%); ji cuadrado
+tipo_dolor = atípica,50 (16.5 %),41 (25.0 %),9 (6.5 %),1.2517106007837527e-17,n (%); ji cuadrado
+tipo_dolor = no anginoso,86 (28.4 %),68 (41.5 %),18 (12.9 %),1.2517106007837527e-17,n (%); ji cuadrado
+tipo_dolor = típica,23 (7.6 %),16 (9.8 %),7 (5.0 %),1.2517106007837527e-17,n (%); ji cuadrado
+ecg_reposo = HVI,148 (48.8 %),68 (41.5 %),80 (57.6 %),0.006566523814217354,n (%); ji cuadrado
+ecg_reposo = alteración ST-T,4 (1.3 %),1 (0.6 %),3 (2.2 %),0.006566523814217354,n (%); ji cuadrado
+ecg_reposo = normal,151 (49.8 %),95 (57.9 %),56 (40.3 %),0.006566523814217354,n (%); ji cuadrado
+pendiente_st = ascendente,142 (46.9 %),106 (64.6 %),36 (25.9 %),1.1428845467526982e-10,n (%); ji cuadrado
+pendiente_st = descendente,21 (6.9 %),9 (5.5 %),12 (8.6 %),1.1428845467526982e-10,n (%); ji cuadrado
+pendiente_st = plana,140 (46.2 %),49 (29.9 %),91 (65.5 %),1.1428845467526982e-10,n (%); ji cuadrado
+talio = defecto fijo,18 (5.9 %),6 (3.7 %),12 (8.6 %),8.201820286056396e-19,n (%); ji cuadrado
+talio = defecto reversible,117 (38.6 %),28 (17.1 %),89 (64.0 %),8.201820286056396e-19,n (%); ji cuadrado
+talio = normal,166 (54.8 %),129 (78.7 %),37 (26.6 %),8.201820286056396e-19,n (%); ji cuadrado
+n_vasos = 0.0,176 (58.1 %),130 (79.3 %),46 (33.1 %),1.7199517696913475e-15,n (%); ji cuadrado
+n_vasos = 1.0,65 (21.5 %),21 (12.8 %),44 (31.7 %),1.7199517696913475e-15,n (%); ji cuadrado
+n_vasos = 2.0,38 (12.5 %),7 (4.3 %),31 (22.3 %),1.7199517696913475e-15,n (%); ji cuadrado
+n_vasos = 3.0,20 (6.6 %),3 (1.8 %),17 (12.2 %),1.7199517696913475e-15,n (%); ji cuadrado

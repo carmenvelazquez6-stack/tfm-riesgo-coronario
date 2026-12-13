@@ -1,0 +1,18 @@
+{
+  "n": 303,
+  "n_enfermos": 139,
+  "n_sanos": 164,
+  "faltantes": {
+    "n_vasos": 4,
+    "talio": 2
+  },
+  "n_splits": 5,
+  "n_repeats": 20,
+  "seed": 2025,
+  "versiones": {
+    "sklearn": "1.10.0",
+    "statsmodels": "0.15.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  }
+}
