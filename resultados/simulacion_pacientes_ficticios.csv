@@ -1,0 +1,4 @@
+caso,edad,sexo_varon,tipo_dolor,pas_reposo,colesterol,glucemia_120,ecg_reposo,fc_max,angina_esfuerzo,depresion_st,pendiente_st,n_vasos,talio,probabilidad_enfermedad
+"A: mujer, 45 años, pruebas normales",45,0,no anginoso,120,210,0,normal,170,0,0.0,ascendente,0,normal,0.00897318915434474
+"B: varón, 58 años, ergometría dudosa",58,1,atípica,135,245,0,HVI,145,0,1.0,plana,0,normal,0.3813612244989338
+"C: varón, 63 años, pruebas alteradas",63,1,asintomático,145,260,1,HVI,125,1,2.5,plana,2,defecto reversible,0.9948466931061284

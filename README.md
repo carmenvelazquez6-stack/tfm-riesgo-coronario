@@ -9,16 +9,18 @@ Todas las cifras, tablas y figuras de la memoria se generan ejecutando `analisis
 - **Conjunto:** UCI Heart Disease, subconjunto Cleveland (303 pacientes, 14 atributos).
 - **Fuente original:** Janosi, A., Steinbrunn, W., Pfisterer, M. y Detrano, R. (1989). *Heart Disease* [Conjunto de datos]. UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/45/heart+disease · https://doi.org/10.24432/C52P4X
 - **Licencia:** Creative Commons Attribution 4.0 (CC BY 4.0).
-- **Fichero usado:** `datos/heart_disease.tab`, la copia del subconjunto Cleveland que se distribuye con el paquete Orange3 (versión 3.41.0, ruta `Orange/datasets/heart_disease.tab`). Tiene el desenlace ya dicotomizado: 0 = sin enfermedad y 1 = estenosis > 50 % en al menos un vaso. Los valores faltantes aparecen como `?`.
+- **Fichero usado:** `datos/processed.cleveland.data`, el fichero oficial del repositorio UCI (con su descripción `datos/heart-disease.names`). El desenlace original `num` (0-4) se dicotomiza en el código: 0 = sin enfermedad y 1-4 = estenosis > 50 % en al menos un vaso. Los valores faltantes aparecen como `?`.
 
 ## Estructura
 
 ```
-analisis.py          # análisis completo (descriptivo, modelos, validación, figuras)
+analisis.py          # análisis completo (EDA, modelos, validación, optimización, figuras)
+predecir.py          # simulación de uso: carga el modelo final y estima el riesgo de un paciente
+modelo_final.joblib  # regresión logística final entrenada con las 13 variables
 requirements.txt     # versiones de las librerías utilizadas
-datos/               # fichero de datos y sus metadatos
+datos/               # fichero de datos UCI y su descripción
 resultados/          # tablas de salida (CSV/JSON)
-figuras/             # figuras 1-5 de la memoria (PNG)
+figuras/             # figuras de la memoria (PNG): 3 del análisis exploratorio y 5 de resultados
 ```
 
 ## Cómo reproducirlo
@@ -27,6 +29,7 @@ figuras/             # figuras 1-5 de la memoria (PNG)
 python3 -m venv venv && source venv/bin/activate      # opcional
 pip install -r requirements.txt
 python3 analisis.py
+python3 predecir.py     # ejemplo de uso del modelo final (solo con fines académicos)
 ```
 
 Tarda unos 10-15 minutos (la validación cruzada anidada es la parte más lenta). La semilla está fijada (2025), así que los resultados de `resultados/` y `figuras/` se regeneran idénticos.
@@ -40,6 +43,9 @@ Tarda unos 10-15 minutos (la validación cruzada anidada es la parte más lenta)
 - **Comparación:** prueba t corregida para remuestreo (Nadeau y Bengio, 2003).
 - **Interpretabilidad:** odds ratios (statsmodels) e importancia por permutación del random forest.
 - **Sensibilidad:** análisis de casos completos y ajuste de hiperparámetros con validación cruzada anidada.
+- **Análisis exploratorio:** distribuciones, porcentaje de enfermedad por categoría y correlaciones de Spearman.
+- **Optimización:** búsqueda de hiperparámetros y elección del umbral de decisión (índice de Youden).
+- **Simulación de uso:** el modelo final se guarda y se aplica a tres pacientes ficticios.
 
 ## Resultados principales
 
@@ -58,10 +64,14 @@ Tarda unos 10-15 minutos (la validación cruzada anidada es la parte más lenta)
 | `metricas_por_particion.csv` | Métricas de cada una de las 100 particiones por modelo |
 | `resumen_modelos.csv` | Resumen de rendimiento y calibración (Tabla 3) |
 | `comparaciones.json` | Comparaciones pareadas de AUC (Tabla 4) |
-| `odds_ratios_completo.csv` | Odds ratios del modelo logístico completo (Figura 4) |
-| `importancia_rf.csv` | Importancia por permutación (Figura 5) |
+| `odds_ratios_completo.csv` | Odds ratios del modelo logístico completo (Figura 7) |
+| `importancia_rf.csv` | Importancia por permutación (Figura 8) |
 | `sensibilidad.json` | Análisis de sensibilidad |
 | `matrices_confusion.json` | Matrices de confusión (umbral 0,5) |
+| `correlaciones_spearman.csv` | Correlaciones del análisis exploratorio |
+| `umbrales_rl_completo.csv` | Sensibilidad y especificidad según el umbral (incluye Youden) |
+| `hiperparametros_optimos.json` | Hiperparámetros elegidos en la validación anidada |
+| `simulacion_pacientes_ficticios.csv` | Probabilidades estimadas para los pacientes ficticios |
 | `meta.json` | Tamaño muestral, faltantes, semilla y versiones |
 
 ## Uso de inteligencia artificial

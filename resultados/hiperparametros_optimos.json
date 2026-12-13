@@ -1,0 +1,41 @@
+{
+  "Regresión logística": [
+    {
+      "clf__C": 0.1
+    },
+    {
+      "clf__C": 0.1
+    },
+    {
+      "clf__C": 0.1
+    },
+    {
+      "clf__C": 0.1
+    },
+    {
+      "clf__C": 1
+    }
+  ],
+  "Random forest": [
+    {
+      "clf__max_features": "sqrt",
+      "clf__min_samples_leaf": 5
+    },
+    {
+      "clf__max_features": "sqrt",
+      "clf__min_samples_leaf": 5
+    },
+    {
+      "clf__max_features": "sqrt",
+      "clf__min_samples_leaf": 10
+    },
+    {
+      "clf__max_features": "sqrt",
+      "clf__min_samples_leaf": 5
+    },
+    {
+      "clf__max_features": "sqrt",
+      "clf__min_samples_leaf": 5
+    }
+  ]
+}

@@ -6,8 +6,8 @@ de variables (factores de riesgo clásicos vs. conjunto completo).
 Datos: UCI Heart Disease, subconjunto Cleveland (303 pacientes).
   Janosi, Steinbrunn, Pfisterer & Detrano (1989). UCI ML Repository.
   https://doi.org/10.24432/C52P4X  (licencia CC BY 4.0)
-  Copia usada: Orange/datasets/heart_disease.tab (paquete Orange3 3.41.0),
-  idéntica al fichero processed.cleveland.data con el desenlace binarizado (0 vs 1-4).
+  Fichero usado: processed.cleveland.data (descarga oficial del repositorio UCI).
+  Desenlace: atributo "num" dicotomizado (0 = sin enfermedad; 1-4 = enfermedad).
 
 Ejecución:  python3 analisis.py   (genera ./resultados y ./figuras)
 Semilla fija (2025) -> resultados idénticos en cada ejecución.
@@ -36,7 +36,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 warnings.filterwarnings("ignore")
 SEED = 2025
-N_SPLITS, N_REPEATS = 5, 20
+N_SPLITS, N_REPEATS = 5, int(os.environ.get("N_REPEATS", 20))  # 20 en el análisis final
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "resultados")
 FIG = os.path.join(BASE, "figuras")
@@ -53,28 +53,25 @@ plt.rcParams.update({
 })
 
 # ---------------------------------------------------------------- 1. Datos
-raw = pd.read_csv(os.path.join(BASE, "datos", "heart_disease.tab"), sep="\t",
-                  skiprows=[1, 2], na_values="?")
+COLS = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach", "exang", "oldpeak", "slope", "ca",
+        "thal", "num"]
+raw = pd.read_csv(os.path.join(BASE, "datos", "processed.cleveland.data"), header=None, names=COLS, na_values="?")
 df = pd.DataFrame({
     "edad": raw["age"],
-    "sexo_varon": (raw["gender"] == "male").astype(int),
-    "tipo_dolor": raw["chest pain"].map({"typical ang": "típica", "atypical ang": "atípica",
-                                         "non-anginal": "no anginoso", "asymptomatic": "asintomático"}),
-    "pas_reposo": raw["rest SBP"],
-    "colesterol": raw["cholesterol"],
-    "glucemia_120": raw["fasting blood sugar > 120"].astype(int),
-    "ecg_reposo": raw["rest ECG"].map({"normal": "normal", "left vent hypertrophy": "HVI",
-                                       "ST-T abnormal": "alteración ST-T"}),
-    "fc_max": raw["max HR"],
-    "angina_esfuerzo": raw["exerc ind ang"].astype(int),
-    "depresion_st": raw["ST by exercise"],
-    "pendiente_st": raw["slope peak exc ST"].map({"upsloping": "ascendente", "flat": "plana",
-                                                  "downsloping": "descendente"}),
-    "n_vasos": pd.to_numeric(raw["major vessels colored"], errors="coerce"),
-    "talio": raw["thal"].map({"normal": "normal", "reversable defect": "defecto reversible",
-                              "fixed defect": "defecto fijo"}),
+    "sexo_varon": raw["sex"].astype(int),
+    "tipo_dolor": raw["cp"].map({1: "típica", 2: "atípica", 3: "no anginoso", 4: "asintomático"}),
+    "pas_reposo": raw["trestbps"],
+    "colesterol": raw["chol"],
+    "glucemia_120": raw["fbs"].astype(int),
+    "ecg_reposo": raw["restecg"].map({0: "normal", 1: "alteración ST-T", 2: "HVI"}),
+    "fc_max": raw["thalach"],
+    "angina_esfuerzo": raw["exang"].astype(int),
+    "depresion_st": raw["oldpeak"],
+    "pendiente_st": raw["slope"].map({1: "ascendente", 2: "plana", 3: "descendente"}),
+    "n_vasos": raw["ca"],
+    "talio": raw["thal"].map({3: "normal", 6: "defecto fijo", 7: "defecto reversible"}),
 })
-y = raw["diameter narrowing"].astype(int).values  # 1 = estenosis >50 % en >=1 vaso
+y = (raw["num"] > 0).astype(int).values  # 0 = sin enfermedad; 1-4 = estenosis >50 % en >=1 vaso
 
 NUM_ALL = ["edad", "pas_reposo", "colesterol", "fc_max", "depresion_st", "n_vasos"]
 BIN_ALL = ["sexo_varon", "glucemia_120", "angina_esfuerzo"]
@@ -340,6 +337,93 @@ ax.barh([nice2[v] for v in d5.variable], d5.importancia, xerr=d5.de, color=ORANG
         error_kw=dict(ecolor=INK2, lw=1))
 ax.set_xlabel("Descenso medio del AUC al permutar la variable"); ax.grid(axis="y", visible=False)
 fig.savefig(os.path.join(FIG, "fig5_importancia_rf.png")); plt.close(fig)
+
+
+# ---------------------------------------------------------------- 7. Análisis exploratorio (EDA)
+EDA_NUM = {"edad": "Edad (años)", "pas_reposo": "PAS en reposo (mmHg)", "colesterol": "Colesterol (mg/dl)",
+           "fc_max": "FC máxima (lpm)", "depresion_st": "Depresión del ST (mm)"}
+fig, axes = plt.subplots(2, 3, figsize=(9, 5.4))
+for ax, (v, lab) in zip(axes.ravel(), EDA_NUM.items()):
+    bins = np.histogram_bin_edges(df[v].dropna(), bins=15)
+    ax.hist(df.loc[y == 0, v], bins=bins, color=BLUE, alpha=0.6, label="Sin enfermedad")
+    ax.hist(df.loc[y == 1, v], bins=bins, color=ORANGE, alpha=0.6, label="Con enfermedad")
+    ax.set_title(lab, fontsize=9.5, color=INK); ax.grid(axis="x", visible=False)
+ax = axes.ravel()[-1]
+ax.bar(["Sin enfermedad", "Con enfermedad"], [(y == 0).sum(), (y == 1).sum()], color=[BLUE, ORANGE], width=0.6)
+ax.set_title("Variable objetivo (n)", fontsize=9.5, color=INK); ax.grid(axis="x", visible=False)
+axes.ravel()[0].legend(fontsize=7.5, frameon=False)
+fig.tight_layout(); fig.savefig(os.path.join(FIG, "eda1_distribuciones.png")); plt.close(fig)
+
+EDA_CAT = {"sexo_varon": "Sexo (1 = varón)", "tipo_dolor": "Tipo de dolor torácico", "glucemia_120": "Glucemia > 120",
+           "ecg_reposo": "ECG en reposo", "angina_esfuerzo": "Angina de esfuerzo", "pendiente_st": "Pendiente del ST",
+           "n_vasos": "N.º de vasos", "talio": "Gammagrafía con talio"}
+fig, axes = plt.subplots(2, 4, figsize=(10, 5.4), sharey=True)
+for ax, (v, lab) in zip(axes.ravel(), EDA_CAT.items()):
+    g = pd.DataFrame({"x": df[v].astype(str), "y": y}).groupby("x")["y"].agg(["mean", "size"])
+    ax.bar(g.index, 100 * g["mean"], color=ORANGE, width=0.6)
+    for i, (m_, n_) in enumerate(zip(g["mean"], g["size"])):
+        ax.text(i, 100 * m_ + 2, f"n={n_}", ha="center", fontsize=7, color=INK2)
+    ax.set_title(lab, fontsize=9, color=INK); ax.tick_params(axis="x", labelsize=7, rotation=30)
+    ax.set_ylim(0, 105); ax.grid(axis="x", visible=False)
+axes[0, 0].set_ylabel("% con enfermedad"); axes[1, 0].set_ylabel("% con enfermedad")
+fig.tight_layout(); fig.savefig(os.path.join(FIG, "eda2_categoricas.png")); plt.close(fig)
+
+cor_cols = ["edad", "sexo_varon", "pas_reposo", "colesterol", "glucemia_120", "fc_max", "angina_esfuerzo",
+            "depresion_st", "n_vasos"]
+cm_ = pd.concat([df[cor_cols], pd.Series(y, name="enfermedad")], axis=1).corr(method="spearman")
+cm_.round(3).to_csv(os.path.join(OUT, "correlaciones_spearman.csv"))
+fig, ax = plt.subplots(figsize=(6.4, 5.4))
+im = ax.imshow(cm_.values, cmap="RdBu_r", vmin=-1, vmax=1)
+ax.set_xticks(range(len(cm_))); ax.set_xticklabels(cm_.columns, rotation=45, ha="right", fontsize=8)
+ax.set_yticks(range(len(cm_))); ax.set_yticklabels(cm_.columns, fontsize=8); ax.grid(False)
+for i in range(len(cm_)):
+    for j in range(len(cm_)):
+        ax.text(j, i, f"{cm_.values[i, j]:.2f}", ha="center", va="center", fontsize=6.5,
+                color="white" if abs(cm_.values[i, j]) > 0.5 else INK)
+fig.colorbar(im, ax=ax, shrink=0.8, label="Correlación de Spearman")
+fig.savefig(os.path.join(FIG, "eda3_correlaciones.png")); plt.close(fig)
+
+# ---------------------------------------------------------------- 8. Optimización del umbral de decisión
+P_lr = oof[f"Regresión logística | {C}"]
+umb = []
+for t in [0.2, 0.3, 0.4, 0.5, 0.6]:
+    se = np.mean([((P_lr[r] >= t) & (y == 1)).sum() / (y == 1).sum() for r in range(N_REPEATS)])
+    sp = np.mean([((P_lr[r] < t) & (y == 0)).sum() / (y == 0).sum() for r in range(N_REPEATS)])
+    umb.append(dict(umbral=t, sensibilidad=se, especificidad=sp, youden=se + sp - 1))
+fpr, tpr, thr = roc_curve(np.tile(y, N_REPEATS), P_lr.ravel())
+k = np.argmax(tpr - fpr)
+umb.append(dict(umbral=float(thr[k]), sensibilidad=float(tpr[k]), especificidad=float(1 - fpr[k]),
+                youden=float(tpr[k] - fpr[k]), nota="óptimo de Youden"))
+pd.DataFrame(umb).to_csv(os.path.join(OUT, "umbrales_rl_completo.csv"), index=False)
+
+# Hiperparámetros elegidos en la validación anidada (optimización)
+best = {m: [] for m in MODELS}
+for m in MODELS:
+    cols = sC["num"] + sC["bin"] + sC["cat"]
+    for tr, te in splits[:N_SPLITS]:
+        gs = GridSearchCV(make_model(m, sC), grids[m], scoring="roc_auc",
+                          cv=StratifiedKFold(5, shuffle=True, random_state=SEED), n_jobs=-1).fit(df.iloc[tr][cols], y[tr])
+        best[m].append({k_: (v_ if not isinstance(v_, np.generic) else v_.item()) for k_, v_ in gs.best_params_.items()})
+json.dump(best, open(os.path.join(OUT, "hiperparametros_optimos.json"), "w"), indent=2, ensure_ascii=False)
+
+# ---------------------------------------------------------------- 9. Simulación de uso
+import joblib
+cols = sC["num"] + sC["bin"] + sC["cat"]
+final = make_model("Regresión logística", sC).fit(df[cols], y)
+joblib.dump({"modelo": final, "columnas": cols}, os.path.join(BASE, "modelo_final.joblib"))
+ejemplos = pd.DataFrame([
+    dict(caso="A: mujer, 45 años, pruebas normales", edad=45, sexo_varon=0, tipo_dolor="no anginoso", pas_reposo=120,
+         colesterol=210, glucemia_120=0, ecg_reposo="normal", fc_max=170, angina_esfuerzo=0, depresion_st=0.0,
+         pendiente_st="ascendente", n_vasos=0, talio="normal"),
+    dict(caso="B: varón, 58 años, ergometría dudosa", edad=58, sexo_varon=1, tipo_dolor="atípica", pas_reposo=135,
+         colesterol=245, glucemia_120=0, ecg_reposo="HVI", fc_max=145, angina_esfuerzo=0, depresion_st=1.0,
+         pendiente_st="plana", n_vasos=0, talio="normal"),
+    dict(caso="C: varón, 63 años, pruebas alteradas", edad=63, sexo_varon=1, tipo_dolor="asintomático", pas_reposo=145,
+         colesterol=260, glucemia_120=1, ecg_reposo="HVI", fc_max=125, angina_esfuerzo=1, depresion_st=2.5,
+         pendiente_st="plana", n_vasos=2, talio="defecto reversible"),
+])
+ejemplos["probabilidad_enfermedad"] = final.predict_proba(ejemplos[cols])[:, 1]
+ejemplos.to_csv(os.path.join(OUT, "simulacion_pacientes_ficticios.csv"), index=False)
 
 meta = dict(n=int(len(y)), n_enfermos=int(y.sum()), n_sanos=int((y == 0).sum()), faltantes=missing,
             n_splits=N_SPLITS, n_repeats=N_REPEATS, seed=SEED,
